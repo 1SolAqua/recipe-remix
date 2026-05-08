@@ -23,9 +23,10 @@ export default function Home() {
       const base = import.meta.env.VITE_API_URL || '';
       const res  = await fetch(`${base}/api/recipes?${params}`);
       const data = await res.json();
-      setRecipes(data);
+      setRecipes(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error(err);
+      setRecipes([]);
     } finally {
       setLoading(false);
     }
