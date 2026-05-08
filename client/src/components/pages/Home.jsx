@@ -20,7 +20,8 @@ export default function Home() {
         params.set('appliances', selectedAppliances.join(','));
       if (maxCost) params.set('maxCost', maxCost);
 
-      const res  = await fetch(`/api/recipes?${params}`);
+      const base = import.meta.env.VITE_API_URL || '';
+      const res  = await fetch(`${base}/api/recipes?${params}`);
       const data = await res.json();
       setRecipes(data);
     } catch (err) {
