@@ -15,6 +15,7 @@ const recipeSchema = new mongoose.Schema({
   servings:    { type: Number, default: 1, min: 1 },
   imageUrl:    { type: String, default: '' },
   submittedBy: { type: String, default: 'Anonymous' },
+  remixTips:   [{ type: String }],
   createdAt:   { type: Date, default: Date.now },
 });
 

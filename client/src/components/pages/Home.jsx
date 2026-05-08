@@ -1,14 +1,26 @@
 import { useState, useEffect } from 'react';
-import ApplianceFilter from '../ApplianceFilter';
-import RecipeList      from '../RecipeList';
+import ApplianceFilter  from '../ApplianceFilter';
+import RecipeList       from '../RecipeList';
 
 const APPLIANCES = ['microwave', 'kettle', 'toaster', 'hot_plate'];
 
+const FRIDGE_ITEMS = [
+  { label: '🍜 Ramen',        key: 'ramen' },
+  { label: '🥚 Eggs',         key: 'egg' },
+  { label: '🍞 Bread',        key: 'bread' },
+  { label: '🧀 Cheese',       key: 'cheese' },
+  { label: '🥜 Peanut Butter',key: 'peanut butter' },
+  { label: '🥑 Avocado',      key: 'avocado' },
+  { label: '🌾 Oats',         key: 'oats' },
+  { label: '🫙 Soy Sauce',    key: 'soy sauce' },
+];
+
 export default function Home() {
-  const [recipes,           setRecipes]           = useState([]);
-  const [loading,           setLoading]           = useState(true);
-  const [selectedAppliances,setSelectedAppliances] = useState([]);
-  const [maxCost,           setMaxCost]           = useState('');
+  const [recipes,            setRecipes]            = useState([]);
+  const [loading,            setLoading]            = useState(true);
+  const [selectedAppliances, setSelectedAppliances] = useState([]);
+  const [selectedIngredients,setSelectedIngredients]= useState([]);
+  const [maxCost,            setMaxCost]            = useState('');
 
   useEffect(() => { fetchRecipes(); }, [selectedAppliances, maxCost]);
 
@@ -38,6 +50,21 @@ export default function Home() {
     );
   }
 
+  function toggleIngredient(key) {
+    setSelectedIngredients((prev) =>
+      prev.includes(key) ? prev.filter((x) => x !== key) : [...prev, key]
+    );
+  }
+
+  // Client-side ingredient filter
+  const displayedRecipes = selectedIngredients.length === 0
+    ? recipes
+    : recipes.filter((r) =>
+        selectedIngredients.every((ing) =>
+          r.ingredients.some((i) => i.name.toLowerCase().includes(ing.toLowerCase()))
+        )
+      );
+
   return (
     <div>
       <div className="hero">
@@ -46,14 +73,36 @@ export default function Home() {
       </div>
 
       <div className="filters">
-        <ApplianceFilter
-          options={APPLIANCES}
-          selected={selectedAppliances}
-          onToggle={toggleAppliance}
-        />
-        <div className="filter-row">
+        {/* Fridge / ingredient filter */}
+        <div className="filter-section">
+          <p className="filter-label">🧊 What's in your fridge?</p>
+          <div className="ingredient-grid">
+            {FRIDGE_ITEMS.map(({ label, key }) => (
+              <button
+                key={key}
+                className={`ingredient-btn ${selectedIngredients.includes(key) ? 'active' : ''}`}
+                onClick={() => toggleIngredient(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Appliance filter */}
+        <div className="filter-section">
+          <p className="filter-label">⚡ Appliances I have:</p>
+          <ApplianceFilter
+            options={APPLIANCES}
+            selected={selectedAppliances}
+            onToggle={toggleAppliance}
+          />
+        </div>
+
+        {/* Cost filter */}
+        <div className="filter-section filter-row">
           <label>
-            Max cost per serving: $&nbsp;
+            💰 Max cost per serving: $&nbsp;
             <input
               type="number"
               min="0"
@@ -68,7 +117,7 @@ export default function Home() {
 
       {loading
         ? <p className="loading">Finding recipes…</p>
-        : <RecipeList recipes={recipes} />
+        : <RecipeList recipes={displayedRecipes} hasFilters={selectedIngredients.length > 0 || selectedAppliances.length > 0} />
       }
     </div>
   );
